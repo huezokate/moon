@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Writing desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f7f3ec; --panel:#efe9df; --ink:#2b2622; --muted:#7a7068; --line:#ddd4c7;
+  --accent:#8a3b2e; --accent-soft:#f1dcd5; --ok:#3f6b4a; --warn:#a5652a;
+  --ui:'Inter',system-ui,sans-serif; --serif:'Literata',Georgia,serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#1d1a18; --panel:#262220; --ink:#e9e2d8; --muted:#9b9086; --line:#3a3431;
+  --accent:#e08a72; --accent-soft:#3d2723; --ok:#8cc29a; --warn:#e0a86b;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--ui);font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:240px 1fr 360px;height:100dvh}
+aside.chapters{border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.brand{padding:16px 16px 8px;display:flex;align-items:center;justify-content:space-between}
+.brand h1{font-family:var(--serif);font-size:20px;margin:0;font-weight:600}
+.iconbtn{background:none;border:1px solid transparent;border-radius:8px;padding:6px 8px;color:var(--muted)}
+.iconbtn:hover{border-color:var(--line);color:var(--ink)}
+.chlist{list-style:none;margin:0;padding:4px 8px;overflow:auto;flex:1}
+.chlist li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;line-height:1.3}
+.chlist li:hover{background:color-mix(in oklab,var(--line) 50%,transparent)}
+.chlist li.active{background:var(--paper);box-shadow:0 0 0 1px var(--line)}
+.chlist .num{color:var(--muted);font-variant-numeric:tabular-nums;width:20px;flex:none;font-size:12px}
+.chlist .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chlist .dot{width:7px;height:7px;border-radius:50%;background:var(--warn);flex:none}
+.sidefoot{padding:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 12px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.small{padding:4px 8px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:default}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.topbar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.topbar .title{flex:1;font-family:var(--serif);font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status{color:var(--muted);font-size:12px;white-space:nowrap}
+.status.dirty{color:var(--warn)} .status.err{color:var(--accent)}
+.mobile-only{display:none}
+.editorwrap{flex:1;overflow:auto;min-height:0}
+#editor{display:block;width:100%;max-width:720px;margin:0 auto;min-height:100%;border:0;outline:0;resize:none;background:transparent;
+  font-family:var(--serif);font-size:19px;line-height:1.7;padding:40px 32px 40vh;color:var(--ink)}
+#editor::selection{background:var(--accent-soft)}
+.wc{padding:6px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;display:flex;gap:16px}
+aside.ai{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:4px;padding:10px 10px 0}
+.tab{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:8px 4px;color:var(--muted);font-weight:500}
+.tab.on{color:var(--ink);border-color:var(--accent)}
+.pane{display:none;flex:1;flex-direction:column;min-height:0}
+.pane.on{display:flex}
+.panebody{flex:1;overflow:auto;padding:12px}
+.hint{color:var(--muted);font-size:13px;line-height:1.5}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.card .from{text-decoration:line-through;color:var(--muted);font-family:var(--serif)}
+.card .to{font-family:var(--serif);margin:4px 0}
+.card .why{color:var(--muted);font-size:12px;margin-bottom:8px}
+.card .row{display:flex;gap:6px}
+.card.done{opacity:.45}
+.msg{margin-bottom:12px;line-height:1.55}
+.msg.me{background:var(--accent-soft);border-radius:10px;padding:8px 10px;margin-left:24px}
+.msg .quote{font-family:var(--serif);font-style:italic;color:var(--muted);font-size:13px;margin-bottom:4px;border-left:2px solid var(--line);padding-left:8px}
+.opt{display:block;width:100%;text-align:left;font-family:var(--serif);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0}
+.opt:hover{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 10px;font-size:12px}
+.selbox{margin:8px 12px 0;font-family:var(--serif);font-style:italic;font-size:13px;color:var(--muted);border-left:2px solid var(--accent);padding:2px 8px;max-height:60px;overflow:hidden}
+.composer{display:flex;gap:6px;padding:10px 12px 12px}
+.composer textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:8px 10px;height:42px}
+.md h2,.md h3{font-family:var(--serif);font-size:15px;margin:14px 0 6px}
+.md p{margin:6px 0;line-height:1.55} .md ul{padding-left:18px;margin:6px 0} .md li{margin:4px 0;line-height:1.5}
+.toolbar{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s 0.8s linear infinite;vertical-align:-2px}
+@keyframes s{to{transform:rotate(360deg)}}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);padding:0;width:min(520px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.dlg{padding:20px}
+.dlg h2{font-family:var(--serif);margin:0 0 4px;font-size:20px}
+.field{display:flex;flex-direction:column;gap:4px;margin:12px 0}
+.field label{font-size:12px;font-weight:600}
+.field input,.field textarea,.field select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel)}
+.field small{color:var(--muted);font-size:12px;line-height:1.4}
+.dlg .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.scrim{display:none}
+@media (max-width:1000px){
+  .app{grid-template-columns:220px 1fr}
+  aside.ai{position:fixed;right:0;top:0;bottom:0;width:min(380px,100vw);transform:translateX(100%);transition:transform .2s;z-index:20;box-shadow:-8px 0 24px rgba(0,0,0,.15)}
+  body.ai-open aside.ai{transform:none}
+  .ai-toggle{display:inline-block}
+}
+@media (max-width:700px){
+  .app{grid-template-columns:1fr}
+  aside.chapters{position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);transform:translateX(-100%);transition:transform .2s;z-index:20}
+  body.ch-open aside.chapters{transform:none}
+  aside.ai{top:auto;height:70dvh;width:100vw;transform:translateY(100%);border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0}
+  body.ai-open aside.ai{transform:none}
+  .mobile-only{display:inline-block}
+  #editor{font-size:18px;padding:24px 20px 50vh}
+  .status .long{display:none}
+}
+body.ch-open .scrim,body.ai-open .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:10}
+@media (min-width:1001px){body.ai-open .scrim{display:none}}
+</style>
+</head>
+<body>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+  <aside class="chapters">
+    <div class="brand"><h1 id="bookTitle">Novel</h1><button class="iconbtn" id="settingsBtn" title="Settings">⚙︎</button></div>
+    <ul class="chlist" id="chlist"></ul>
+    <div class="sidefoot">
+      <button class="btn" id="newCh">+ New chapter</button>
+      <button class="btn small" id="refreshBtn">Reload from GitHub</button>
+    </div>
+  </aside>
+  <main>
+    <div class="topbar">
+      <button class="iconbtn mobile-only" id="chBtn" title="Chapters">☰</button>
+      <div class="title" id="chTitle">—</div>
+      <span class="status" id="status"></span>
+      <button class="btn small primary" id="saveBtn" disabled>Save</button>
+      <button class="btn small ai-toggle mobile-only" id="aiBtn">✦ Editor</button>
+    </div>
+    <div class="editorwrap"><textarea id="editor" spellcheck="true" placeholder="Choose a chapter, or start a new one." disabled></textarea></div>
+    <div class="wc"><span id="wc">0 words</span><span id="wcBook"></span></div>
+  </main>
+  <aside class="ai">
+    <div class="tabs">
+      <button class="tab on" data-tab="ask">Ask</button>
+      <button class="tab" data-tab="proof">Proofread</button>
+      <button class="tab" data-tab="notes">Chapter notes</button>
+      <button class="iconbtn mobile-only" id="aiClose" style="flex:none">✕</button>
+    </div>
+    <section class="pane on" id="pane-ask">
+      <div class="panebody" id="askLog"><p class="hint">Select a sentence or a word in your chapter, then ask for synonyms, a stronger version, or anything else. Tap a suggestion to swap it into your text.</p></div>
+      <div class="selbox" id="selbox" hidden></div>
+      <div class="chips">
+        <button class="chip" data-q="Give me synonyms for the selected word or phrase that fit this context.">Synonyms</button>
+        <button class="chip" data-q="Offer 3 tighter versions of the selection. Keep my voice.">Tighten</button>
+        <button class="chip" data-q="Offer 3 versions of the selection with stronger, more specific imagery. Keep my voice.">Sharpen</button>
+        <button class="chip" data-q="Does the selection read naturally? Point out anything clunky and suggest a fix.">Does this work?</button>
+      </div>
+      <div class="composer"><textarea id="askInput" placeholder="Ask about your selection…"></textarea><button class="btn primary" id="askSend">Ask</button></div>
+    </section>
+    <section class="pane" id="pane-proof">
+      <div class="toolbar">
+        <button class="btn primary small" id="proofRun">Check spelling &amp; grammar</button>
+        <span class="hint" id="proofScope">Whole chapter</span>
+        <button class="btn small" id="acceptAll" hidden>Accept all</button>
+      </div>
+      <div class="panebody" id="proofList"><p class="hint">Finds typos and grammar slips without touching your style. Select a passage first to check just that part.</p></div>
+    </section>
+    <section class="pane" id="pane-notes">
+      <div class="toolbar">
+        <button class="btn primary small" id="notesRun">Get notes on this chapter</button>
+        <label class="hint"><input type="checkbox" id="notesAll" checked> Compare with other chapters</label>
+      </div>
+      <div class="panebody md" id="notesOut"><p class="hint">Notes on pacing, repetition and continuity. It flags what to look at and leaves the rewriting to you.</p></div>
+    </section>
+  </aside>
+</div>
+
+<dialog id="settings"><form method="dialog" class="dlg" id="settingsForm">
+  <h2>Settings</h2>
+  <p class="hint">Keys are saved only in this browser. They are never written to the repo.</p>
+  <div class="field"><label>Book title</label><input id="sTitle" placeholder="Moon"></div>
+  <div class="field"><label>GitHub repo</label><input id="sRepo" placeholder="owner/repo"><small>Chapters are saved as markdown files in its <code>chapters/</code> folder.</small></div>
+  <div class="field"><label>Branch</label><input id="sBranch" placeholder="main"></div>
+  <div class="field"><label>GitHub token</label><input id="sGh" type="password" placeholder="github_pat_…" autocomplete="off"><small>Use a fine-grained token with <b>Contents: read and write</b> on this one repo. Without a token, chapters open read-only.</small></div>
+  <div class="field"><label>Anthropic API key</label><input id="sAi" type="password" placeholder="sk-ant-…" autocomplete="off"><small>Turns on the AI editor. Get one at console.anthropic.com.</small></div>
+  <div class="field"><label>Model</label><input id="sModel" placeholder="claude-sonnet-5-5"></div>
+  <div class="field"><label>Style notes for the editor</label><textarea id="sStyle" rows="5"></textarea><small>The AI follows these rules every time it reads your work.</small></div>
+  <div class="field"><label><input type="checkbox" id="sAuto"> Save to GitHub automatically after 2 minutes without typing</label></div>
+  <div class="actions"><button class="btn" value="cancel">Cancel</button><button class="btn primary" id="sSave" value="ok">Save settings</button></div>
+</form></dialog>
+
+<dialog id="newDlg"><form method="dialog" class="dlg">
+  <h2>New chapter</h2>
+  <div class="field"><label>Title</label><input id="nTitle" placeholder="Chapter title"></div>
+  <div class="field"><label>Paste text (optional)</label><textarea id="nText" rows="8" placeholder="Paste an existing draft here, or leave empty."></textarea></div>
+  <div class="actions"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="ok">Create</button></div>
+</form></dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const DEFAULT_STYLE = `Narrator Ko speaks in first person, present tense. Internal thoughts are in *italics*.
+Ko uses humor as emotional armor.
+Restraint matters more than explanation: never make subtext explicit or over-explain feelings.
+The author writes. You refine; keep her voice, rhythm and word choices wherever they work.`;
+const LS = {
+  get(k,d){try{const v=localStorage.getItem('nd:'+k);return v===null?d:JSON.parse(v)}catch{return d}},
+  set(k,v){try{localStorage.setItem('nd:'+k,JSON.stringify(v))}catch{}},
+  del(k){try{localStorage.removeItem('nd:'+k)}catch{}}
+};
+function guessRepo(){
+  const h=location.hostname; if(!h.endsWith('github.io')) return '';
+  const owner=h.split('.')[0]; const repo=location.pathname.split('/').filter(Boolean)[0]||h;
+  return owner+'/'+repo;
+}
+let cfg = Object.assign({title:'Moon',repo:guessRepo(),branch:'main',gh:'',ai:'',model:'claude-sonnet-5-5',style:DEFAULT_STYLE,auto:true}, LS.get('cfg',{}));
+let chapters=[]; // {path,name,title,sha}
+let cur=null;    // {path,title,sha,text,dirty}
+let sel={start:0,end:0,text:''};
+let autoTimer=null;
+
+/* ---------- utils ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const b64e=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=0x8000)o+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(o)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+const words=t=>(t.trim().match(/\S+/g)||[]).length;
+const slug=t=>t.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-').slice(0,48)||'untitled';
+function setStatus(t,cls=''){const s=$('#status');s.textContent=t;s.className='status '+cls}
+function titleOf(text,name){const m=text.match(/^#\s+(.+)$/m);return m?m[1].trim():name.replace(/^\d+[-_]?/,'').replace(/\.md$/,'').replace(/-/g,' ')}
+function md(s){ // tiny markdown renderer
+  const lines=esc(s).split('\n');let out='',inList=false;
+  const inl=t=>t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
+  for(const l of lines){
+    if(/^\s*[-*]\s+/.test(l)){if(!inList){out+='<ul>';inList=true}out+='<li>'+inl(l.replace(/^\s*[-*]\s+/,''))+'</li>';continue}
+    if(inList){out+='</ul>';inList=false}
+    if(/^#{1,4}\s/.test(l))out+='<h3>'+inl(l.replace(/^#+\s/,''))+'</h3>';
+    else if(l.trim())out+='<p>'+inl(l)+'</p>';
+  }
+  return out+(inList?'</ul>':'');
+}
+
+/* ---------- GitHub ---------- */
+async function gh(path,opts={}){
+  if(!cfg.repo) throw new Error('Add your GitHub repo in Settings.');
+  const h={'Accept':'application/vnd.github+json'}; if(cfg.gh)h.Authorization='Bearer '+cfg.gh;
+  if(opts.body)h['Content-Type']='application/json';
+  const r=await fetch(`https://api.github.com/repos/${cfg.repo}/${path}`,{...opts,headers:h,cache:'no-store'});
+  if(r.status===404&&opts.allow404)return null;
+  if(!r.ok){let m='';try{m=(await r.json()).message}catch{}throw new Error(`GitHub ${r.status}: ${m||r.statusText}`)}
+  return r.status===204?null:r.json();
+}
+async function loadList(){
+  setStatus('Loading…');
+  const items=await gh(`contents/chapters?ref=${encodeURIComponent(cfg.branch)}`,{allow404:true})||[];
+  chapters=items.filter(f=>f.type==='file'&&f.name.endsWith('.md')).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}))
+    .map(f=>({path:f.path,name:f.name,sha:f.sha,title:LS.get('title:'+f.path,null)||titleOf('',f.name)}));
+  renderList(); setStatus(cfg.gh?'':'Read-only (no token)');
+  // fill in real titles quietly
+  for(const c of chapters){ if(LS.get('title:'+c.path,null)) continue;
+    try{const f=await gh(`contents/${c.path}?ref=${encodeURIComponent(cfg.branch)}`);c.title=titleOf(b64d(f.content),c.name);LS.set('title:'+c.path,c.title);renderList()}catch{}}
+}
+function renderList(){
+  const ul=$('#chlist'); ul.innerHTML='';
+  chapters.forEach((c,i)=>{
+    const li=document.createElement('li'); if(cur&&cur.path===c.path)li.className='active';
+    const dirty=LS.get('draft:'+c.path,null);
+    li.innerHTML=`<span class="num">${i+1}</span><span class="t">${esc(c.title)}</span>${dirty?'<span class="dot" title="Unsaved changes"></span>':''}`;
+    li.onclick=()=>openChapter(c.path); ul.appendChild(li);
+  });
+  if(!chapters.length) ul.innerHTML='<li class="hint" style="cursor:default">No chapters yet. Start one below.</li>';
+}
+async function openChapter(path){
+  if(cur&&cur.dirty) stashDraft();
+  setStatus('Opening…');
+  const f=await gh(`contents/${path}?ref=${encodeURIComponent(cfg.branch)}`).catch(e=>{setStatus(e.message,'err');return null}); if(!f)return;
+  const remote=b64d(f.content); const draft=LS.get('draft:'+path,null);
+  cur={path,sha:f.sha,text:remote,dirty:false,title:titleOf(remote,f.name)};
+  const ed=$('#editor'); ed.disabled=false;
+  if(draft&&draft.text!==remote){ed.value=draft.text;cur.dirty=true;
+    setStatus(draft.baseSha===f.sha?'Unsaved changes from this browser':'This browser has unsaved edits, and GitHub has a newer version. Save to keep yours.','dirty');}
+  else{ed.value=remote;LS.del('draft:'+path);setStatus('Saved','')}
+  LS.set('last',path); $('#chTitle').textContent=cur.title; updateCounts(); renderList(); updateSave();
+  document.body.classList.remove('ch-open'); ed.scrollTop=0; $('.editorwrap').scrollTop=0;
+}
+function stashDraft(){ if(cur) LS.set('draft:'+cur.path,{text:$('#editor').value,baseSha:cur.sha}) }
+async function save(){
+  if(!cur||!cur.dirty)return; if(!cfg.gh){openSettings();return}
+  const text=$('#editor').value; setStatus('Saving…');
+  try{
+    const r=await gh(`contents/${cur.path}`,{method:'PUT',body:JSON.stringify({message:`Update ${cur.title}`,content:b64e(text),sha:cur.sha,branch:cfg.branch})});
+    cur.sha=r.content.sha; cur.text=text; cur.dirty=false; LS.del('draft:'+cur.path);
+    const c=chapters.find(c=>c.path===cur.path); if(c){c.sha=cur.sha;c.title=titleOf(text,c.name);LS.set('title:'+c.path,c.title)}
+    cur.title=titleOf(text,cur.path.split('/').pop()); $('#chTitle').textContent=cur.title;
+    setStatus('Saved to GitHub'); renderList(); updateSave();
+  }catch(e){
+    if(/409|does not match/.test(e.message)) setStatus('GitHub has a newer version. Reload it, or copy your text first.','err');
+    else setStatus(e.message,'err');
+  }
+}
+async function createChapter(title,text){
+  if(!cfg.gh){openSettings();return}
+  const n=String(chapters.length+1).padStart(2,'0'); const path=`chapters/${n}-${slug(title)}.md`;
+  const body=`# ${title}\n\n${text||''}`;
+  setStatus('Creating…');
+  try{await gh(`contents/${path}`,{method:'PUT',body:JSON.stringify({message:`Add ${title}`,content:b64e(body),branch:cfg.branch})});
+    LS.set('title:'+path,title); await loadList(); await openChapter(path)}catch(e){setStatus(e.message,'err')}
+}
+function updateSave(){const b=$('#saveBtn');b.disabled=!(cur&&cur.dirty);b.textContent=cfg.gh?'Save':'Save…'}
+function updateCounts(){const t=$('#editor').value;$('#wc').textContent=words(t).toLocaleString()+' words'}
+
+/* ---------- editor events ---------- */
+const ed=$('#editor');
+ed.addEventListener('input',()=>{
+  if(!cur)return; cur.dirty=ed.value!==cur.text; updateCounts(); updateSave();
+  if(cur.dirty){stashDraft();setStatus('Unsaved','dirty')} else {LS.del('draft:'+cur.path);setStatus('Saved')}
+  renderList(); clearTimeout(autoTimer); if(cfg.auto&&cfg.gh&&cur.dirty) autoTimer=setTimeout(save,120000);
+});
+function captureSel(){
+  if(document.activeElement!==ed)return;
+  const s=ed.selectionStart,e=ed.selectionEnd; sel={start:s,end:e,text:ed.value.slice(s,e)}; showSel();
+}
+['select','keyup','mouseup','touchend'].forEach(ev=>ed.addEventListener(ev,captureSel));
+document.addEventListener('selectionchange',captureSel);
+function showSel(){
+  const box=$('#selbox'); const t=sel.text.trim();
+  if(t){box.hidden=false;box.textContent='“'+(t.length>160?t.slice(0,160)+'…':t)+'”'} else box.hidden=true;
+  $('#proofScope').textContent=t?`Selection (${words(t)} words)`:'Whole chapter';
+}
+function replaceRange(start,end,text){
+  ed.focus(); ed.setSelectionRange(start,end);
+  if(!document.execCommand||!document.execCommand('insertText',false,text)){ // keeps undo where supported
+    ed.value=ed.value.slice(0,start)+text+ed.value.slice(end);
+  }
+  ed.dispatchEvent(new Event('input'));
+}
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='s'){e.preventDefault();save()}});
+window.addEventListener('beforeunload',e=>{if(cur&&cur.dirty){stashDraft()}});
+
+/* ---------- AI ---------- */
+function system(task){
+  return `You are a careful fiction editor helping an author with her novel "${cfg.title}".
+Author's style rules (always follow):
+${cfg.style}
+
+${task}`;
+}
+async function claude(sys,messages,max=2000){
+  if(!cfg.ai){openSettings();throw new Error('Add your Anthropic API key in Settings.')}
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{
+    'x-api-key':cfg.ai,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:cfg.model,max_tokens:max,system:sys,messages})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error?.message||('API error '+r.status));
+  return (j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+}
+function context(start,end,radius=1500){const v=ed.value;return v.slice(Math.max(0,start-radius),Math.min(v.length,end+radius))}
+
+// Ask
+let askHistory=[];
+async function ask(q){
+  if(!q.trim())return; if(!cur){alert('Open a chapter first.');return}
+  const s={...sel}; const log=$('#askLog');
+  if(askHistory.length===0)log.innerHTML='';
+  const me=document.createElement('div');me.className='msg me';
+  me.innerHTML=(s.text.trim()?`<div class="quote">${esc(s.text.length>200?s.text.slice(0,200)+'…':s.text)}</div>`:'')+esc(q);log.appendChild(me);
+  const out=document.createElement('div');out.className='msg';out.innerHTML='<span class="spin"></span>';log.appendChild(out);log.scrollTop=log.scrollHeight;
+  const user=(s.text.trim()?`Surrounding text from the chapter:\n"""\n${context(s.start,s.end)}\n"""\n\nSelected text:\n"""\n${s.text}\n"""\n\n`:`Current chapter excerpt:\n"""\n${context(ed.selectionStart,ed.selectionStart,2500)}\n"""\n\n`)+q;
+  askHistory.push({role:'user',content:user});
+  try{
+    const ans=await claude(system(`Answer briefly and concretely. Whenever you offer replacement wording for the selected text, put each option on its own line starting with "→ " followed only by the exact replacement text (no quotes, no commentary on that line). Match the tense, person and punctuation of the original so it can be dropped straight in.`),askHistory.slice(-8),1200);
+    askHistory.push({role:'assistant',content:ans});
+    out.innerHTML='';
+    const lines=ans.split('\n'); let buf=[];
+    const flush=()=>{if(buf.length){const d=document.createElement('div');d.className='md';d.innerHTML=md(buf.join('\n'));out.appendChild(d);buf=[]}};
+    for(const l of lines){const m=l.match(/^\s*(?:[-*]\s*)?→\s*(.+)$/);
+      if(m&&s.text){flush();const b=document.createElement('button');b.className='opt';b.textContent=m[1].trim();b.title='Use this';
+        b.onclick=()=>{const v=ed.value;let st=s.start,en=s.end;if(v.slice(st,en)!==s.text){const i=v.indexOf(s.text);if(i<0){alert('That passage has changed. Select it again.');return}st=i;en=i+s.text.length}
+          replaceRange(st,en,m[1].trim());b.style.borderColor='var(--ok)';b.textContent='✓ '+m[1].trim();s.end=st+m[1].trim().length;s.text=m[1].trim()};
+        out.appendChild(b)} else buf.push(l)}
+    flush();
+  }catch(e){out.innerHTML=`<span style="color:var(--accent)">${esc(e.message)}</span>`;askHistory.pop()}
+  log.scrollTop=log.scrollHeight;
+}
+$('#askSend').onclick=()=>{const i=$('#askInput');ask(i.value);i.value=''};
+$('#askInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#askSend').click()}});
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{if(!sel.text.trim()){alert('Select some text in your chapter first.');return}ask(c.dataset.q)});
+
+// Proofread
+let proofItems=[];
+async function proofread(){
+  if(!cur){alert('Open a chapter first.');return}
+  const s={...sel}; const scoped=!!s.text.trim(); const text=scoped?s.text:ed.value; const offset=scoped?s.start:0;
+  const list=$('#proofList'); list.innerHTML='<p class="hint"><span class="spin"></span> Reading…</p>'; $('#acceptAll').hidden=true;
+  try{
+    const raw=await claude(system(`Task: proofread ONLY for spelling, typos, grammar, punctuation and obvious word slips (wrong word, doubled word, tense slip out of present tense).
+Do NOT change style, rhythm, word choice, sentence fragments used for effect, dialogue voice, slang, or invented fantasy names.
+Return ONLY a JSON array, no prose. Each item: {"original":"<exact text copied from the passage, 3-12 words, long enough to be unique>","fix":"<the corrected version of that same span>","why":"<5 words max>"}.
+Return [] if there is nothing to fix.`),[{role:'user',content:'"""\n'+text+'\n"""'}],4000);
+    const m=raw.match(/\[[\s\S]*\]/); proofItems=m?JSON.parse(m[0]):[];
+    proofItems=proofItems.filter(p=>p.original&&p.fix&&p.original!==p.fix).map(p=>({...p,offset,done:false}));
+    renderProof();
+  }catch(e){list.innerHTML=`<p style="color:var(--accent)">${esc(e.message)}</p>`}
+}
+function renderProof(){
+  const list=$('#proofList'); list.innerHTML='';
+  if(!proofItems.length){list.innerHTML='<p class="hint">No spelling or grammar issues found. ✓</p>';$('#acceptAll').hidden=true;return}
+  $('#acceptAll').hidden=!proofItems.some(p=>!p.done);
+  proofItems.forEach((p,i)=>{
+    const c=document.createElement('div');c.className='card'+(p.done?' done':'');
+    c.innerHTML=`<div class="from">${esc(p.original)}</div><div class="to">${esc(p.fix)}</div><div class="why">${esc(p.why||'')}</div>`+
+      (p.done?`<div class="why">${p.done==='ok'?'Accepted':'Skipped'}</div>`:`<div class="row"><button class="btn small primary">Accept</button><button class="btn small">Skip</button><button class="btn small">Show</button></div>`);
+    if(!p.done){const [a,sk,sh]=c.querySelectorAll('button');a.onclick=()=>acceptProof(i);sk.onclick=()=>{p.done='skip';renderProof()};sh.onclick=()=>showProof(p)}
+    list.appendChild(c);
+  });
+}
+function findSpan(p){const v=ed.value;let i=v.indexOf(p.original,Math.max(0,p.offset-50));if(i<0)i=v.indexOf(p.original);return i}
+function showProof(p){const i=findSpan(p);if(i<0)return;ed.focus();ed.setSelectionRange(i,i+p.original.length);
+  const lh=parseFloat(getComputedStyle(ed).lineHeight);const before=ed.value.slice(0,i).split('\n').length;$('.editorwrap').scrollTop=Math.max(0,before*lh*0.9-200)}
+function acceptProof(i,quiet){const p=proofItems[i];const at=findSpan(p);if(at<0){p.done='skip';if(!quiet)alert('Could not find that text anymore; it may have been edited.');renderProof();return}
+  replaceRange(at,at+p.original.length,p.fix);p.done='ok';if(!quiet)renderProof()}
+$('#proofRun').onclick=proofread;
+$('#acceptAll').onclick=()=>{proofItems.forEach((p,i)=>{if(!p.done)acceptProof(i,true)});renderProof()};
+
+// Notes
+async function notes(){
+  if(!cur){alert('Open a chapter first.');return}
+  const out=$('#notesOut'); out.innerHTML='<p class="hint"><span class="spin"></span> Reading the chapter…</p>';
+  try{
+    let others='';
+    if($('#notesAll').checked&&chapters.length>1){
+      out.innerHTML='<p class="hint"><span class="spin"></span> Reading the other chapters…</p>';
+      const parts=[];
+      for(const c of chapters){if(c.path===cur.path){parts.push(`[CURRENT CHAPTER: ${c.title}]`);continue}
+        try{const f=await gh(`contents/${c.path}?ref=${encodeURIComponent(cfg.branch)}`);parts.push(`=== ${c.title} ===\n${b64d(f.content)}`)}catch{}}
+      others=parts.join('\n\n'); if(others.length>400000)others=others.slice(0,400000)+'\n[truncated]';
+      out.innerHTML='<p class="hint"><span class="spin"></span> Writing notes…</p>';
+    }
+    const ans=await claude(system(`Task: give developmental notes on the CURRENT chapter.
+Cover, briefly, under these headings:
+## Pacing (where it drags or rushes, with the line it starts at)
+## Repetition (overused words, phrases, gestures, sentence openings; quote them with counts)
+## Continuity (contradictions with other chapters: names, eye colors, timeline, injuries, who knows what, rules of magic/vampires)
+## What's working (2-3 things to keep)
+Point to specific passages by quoting a few words. Do not rewrite her prose. Keep each bullet to one or two sentences. If there is nothing to flag in a section, say so in one line.`),
+      [{role:'user',content:(others?`The whole manuscript so far, for continuity:\n"""\n${others}\n"""\n\n`:'')+`CURRENT CHAPTER, "${cur.title}":\n"""\n${ed.value}\n"""`}],3000);
+    out.innerHTML=md(ans);
+  }catch(e){out.innerHTML=`<p style="color:var(--accent)">${esc(e.message)}</p>`}
+}
+$('#notesRun').onclick=notes;
+
+/* ---------- chrome ---------- */
+document.querySelectorAll('.tab[data-tab]').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+t.dataset.tab));
+});
+$('#aiBtn').onclick=()=>{captureSelForce();document.body.classList.toggle('ai-open')};
+function captureSelForce(){const s=ed.selectionStart,e=ed.selectionEnd;if(e>s){sel={start:s,end:e,text:ed.value.slice(s,e)};showSel()}}
+$('#aiClose').onclick=()=>document.body.classList.remove('ai-open');
+$('#chBtn').onclick=()=>document.body.classList.toggle('ch-open');
+$('#scrim').onclick=()=>document.body.classList.remove('ch-open','ai-open');
+$('#saveBtn').onclick=save;
+$('#refreshBtn').onclick=async()=>{try{chapters.forEach(c=>LS.del('title:'+c.path));await loadList();if(cur){const d=LS.get('draft:'+cur.path,null);await openChapter(cur.path)}}catch(e){setStatus(e.message,'err')}};
+$('#newCh').onclick=()=>{$('#nTitle').value='';$('#nText').value='';$('#newDlg').showModal()};
+$('#newDlg').addEventListener('close',()=>{if($('#newDlg').returnValue==='ok'&&$('#nTitle').value.trim())createChapter($('#nTitle').value.trim(),$('#nText').value)});
+function openSettings(){
+  $('#sTitle').value=cfg.title;$('#sRepo').value=cfg.repo;$('#sBranch').value=cfg.branch;$('#sGh').value=cfg.gh;$('#sAi').value=cfg.ai;
+  $('#sModel').value=cfg.model;$('#sStyle').value=cfg.style;$('#sAuto').checked=cfg.auto;$('#settings').showModal();
+}
+$('#settingsBtn').onclick=openSettings;
+$('#settings').addEventListener('close',async()=>{
+  if($('#settings').returnValue!=='ok')return;
+  const repoChanged=$('#sRepo').value.trim()!==cfg.repo||$('#sBranch').value.trim()!==cfg.branch||$('#sGh').value.trim()!==cfg.gh;
+  cfg={title:$('#sTitle').value.trim()||'Novel',repo:$('#sRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''),branch:$('#sBranch').value.trim()||'main',
+    gh:$('#sGh').value.trim(),ai:$('#sAi').value.trim(),model:$('#sModel').value.trim()||'claude-sonnet-5-5',style:$('#sStyle').value,auto:$('#sAuto').checked};
+  LS.set('cfg',cfg); applyCfg(); if(repoChanged) boot();
+});
+function applyCfg(){$('#bookTitle').textContent=cfg.title;document.title=cfg.title+' · writing desk';updateSave()}
+async function boot(){
+  applyCfg();
+  if(!cfg.repo){openSettings();return}
+  try{await loadList();const last=LS.get('last',null);if(last&&chapters.some(c=>c.path===last))await openChapter(last);else if(chapters[0])await openChapter(chapters[0].path)}
+  catch(e){setStatus(e.message,'err')}
+}
+boot();
+</script>
+</body>
+</html>
