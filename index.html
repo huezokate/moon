@@ -93,6 +93,15 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .dlg .actions{display:flex;justify-content:flex-end;gap:8px;margin:16px -20px -20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));position:sticky;bottom:-20px;background:var(--paper);border-top:1px solid var(--line)}
 .dlg .actions .btn{padding:12px 18px}
 .scrim{display:none}
+#lock{position:fixed;inset:0;z-index:50;background:var(--paper);display:none;align-items:center;justify-content:center;padding:24px}
+#lock.on{display:flex}
+#lock .box{width:min(400px,100%);text-align:center}
+#lock h2{font-family:var(--serif);font-size:28px;margin:0 0 6px}
+#lock input{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel);font-size:16px;margin:18px 0 10px;text-align:center}
+#lock .btn{width:100%;padding:12px}
+#lock .err{color:var(--accent);min-height:20px;font-size:13px;margin-top:8px}
+#lock label{display:block;margin-top:12px;color:var(--muted);font-size:13px}
+#lock .link{background:none;border:0;color:var(--muted);text-decoration:underline;margin-top:14px;font-size:13px}
 @media (max-width:1000px){
   .app{grid-template-columns:220px 1fr}
   aside.ai{position:fixed;right:0;top:0;bottom:0;width:min(380px,100vw);transform:translateX(100%);transition:transform .2s;z-index:20;box-shadow:-8px 0 24px rgba(0,0,0,.15)}
@@ -115,6 +124,15 @@ body.ch-open .scrim,body.ai-open .scrim{display:block;position:fixed;inset:0;bac
 </head>
 <body>
 <div class="scrim" id="scrim"></div>
+<div id="lock"><form class="box" id="lockForm">
+  <h2 id="lockTitle">Moon</h2>
+  <p class="hint">Type your passphrase to edit and save.</p>
+  <input id="lockPass" type="password" placeholder="Passphrase" autocomplete="current-password">
+  <button class="btn primary" id="lockGo">Unlock</button>
+  <label><input type="checkbox" id="lockKeep"> Keep unlocked on this device</label>
+  <div class="err" id="lockErr"></div>
+  <button type="button" class="link" id="lockRead">Just read for now</button>
+</form></div>
 <div class="app">
   <aside class="chapters">
     <div class="brand"><h1 id="bookTitle">Novel</h1><button class="iconbtn" id="settingsBtn" title="Settings">⚙︎</button></div>
@@ -122,6 +140,7 @@ body.ch-open .scrim,body.ai-open .scrim{display:block;position:fixed;inset:0;bac
     <div class="sidefoot">
       <button class="btn" id="newCh">+ New chapter</button>
       <button class="btn small" id="refreshBtn">Reload from GitHub</button>
+      <button class="btn small" id="lockBtn" hidden>Lock</button>
     </div>
   </aside>
   <main>
@@ -184,6 +203,12 @@ body.ch-open .scrim,body.ai-open .scrim{display:block;position:fixed;inset:0;bac
   <div class="field"><label>Style notes for the editor</label><textarea id="sStyle" rows="5"></textarea><small>The AI follows these rules every time it reads your work.</small></div>
   <div class="field"><label><input type="checkbox" id="sRemember"> Remember my keys on this device</label><small>Turn this off on a shared or public computer. Your keys are then forgotten when you close the browser.</small></div>
   <div class="field"><label><input type="checkbox" id="sAuto"> Save to GitHub automatically after 2 minutes without typing</label></div>
+  <div class="field" style="border-top:1px solid var(--line);padding-top:14px"><label>Passphrase lock</label>
+    <small id="vaultState">Lock your GitHub token and Anthropic key with a passphrase. They're stored scrambled in the repo, so any computer can unlock them with the phrase alone.</small>
+    <input id="vPass" type="password" placeholder="New passphrase (4+ words)" autocomplete="new-password">
+    <input id="vPass2" type="password" placeholder="Type it again" autocomplete="new-password">
+    <button type="button" class="btn small" id="vSet">Lock keys with this passphrase</button>
+    <small id="vMsg"></small></div>
   <div class="actions"><button class="btn" value="cancel">Cancel</button><button class="btn primary" id="sSave" value="ok">Save settings</button></div>
 </form></dialog>
 
@@ -478,10 +503,11 @@ $('#newCh').onclick=()=>{$('#nTitle').value='';$('#nText').value='';$('#newDlg')
 $('#newDlg').addEventListener('close',()=>{if($('#newDlg').returnValue==='ok'&&$('#nTitle').value.trim())createChapter($('#nTitle').value.trim(),$('#nText').value)});
 function openSettings(){
   $('#sTitle').value=cfg.title;$('#sRepo').value=cfg.repo;$('#sBranch').value=cfg.branch;$('#sGh').value=cfg.gh;$('#sAi').value=cfg.ai;
-  $('#sModel').value=cfg.model;$('#sStyle').value=cfg.style;$('#sAuto').checked=cfg.auto;$('#sRemember').checked=cfg.remember;$('#settings').showModal();
+  $('#sModel').value=cfg.model;$('#sStyle').value=cfg.style;$('#sAuto').checked=cfg.auto;$('#sRemember').checked=cfg.remember;$('#vMsg').textContent=vault?'A passphrase lock is set. Setting a new one replaces it.':'';$('#settings').showModal();
 }
 let connectThenSave=false;
-function openConnect(thenSave){connectThenSave=thenSave;$('#cGh').value='';$('#cRemember').checked=false;$('#connectDlg').showModal();setTimeout(()=>$('#cGh').focus(),50)}
+let saveAfterUnlock=false;
+function openConnect(thenSave){if(vault){saveAfterUnlock=thenSave;showLock();return}connectThenSave=thenSave;$('#cGh').value='';$('#cRemember').checked=false;$('#connectDlg').showModal();setTimeout(()=>$('#cGh').focus(),50)}
 $('#cSave').addEventListener('click',e=>{e.preventDefault();const t=$('#cGh').value.trim();if(!t){$('#cGh').focus();return}
   cfg.gh=t;cfg.remember=$('#cRemember').checked;storeCfg();$('#connectDlg').close();updateSave();if(connectThenSave)save();else setStatus('Connected')});
 $('#settingsBtn').onclick=openSettings;$('#gearTop').onclick=openSettings;
@@ -493,9 +519,60 @@ function applySettings(){
   storeCfg(); applyCfg(); setStatus('Settings saved'); if(repoChanged) boot();
 }
 function applyCfg(){$('#bookTitle').textContent=cfg.title;document.title=cfg.title+' · writing desk';updateSave()}
+/* ---------- passphrase vault ---------- */
+const VAULT='vault.json', ITER=600000;
+const norm=p=>p.trim().toLowerCase().replace(/\s+/g,' ');
+const u8=b=>new Uint8Array(b); const toB64=b=>btoa(String.fromCharCode(...u8(b))); const fromB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveKey(pass,salt,iter){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(pass)),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:iter},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+let vault=null, vaultSha=null;
+async function fetchVault(){
+  try{const r=await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${VAULT}?ref=${encodeURIComponent(cfg.branch)}`,{cache:'no-store',headers:cfg.gh?{Authorization:'Bearer '+cfg.gh}:{}});
+    if(!r.ok)return null; const f=await r.json(); vaultSha=f.sha; vault=JSON.parse(b64d(f.content)); return vault}catch{return null}
+}
+async function unlock(pass){
+  const k=await deriveKey(pass,fromB64(vault.salt),vault.iter);
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(vault.iv)},k,fromB64(vault.data)); // throws if wrong
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+async function setVault(pass){
+  if(!cfg.gh) throw new Error('Add your GitHub token first (above), then set the passphrase.');
+  const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+  const k=await deriveKey(pass,salt,ITER);
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify({gh:cfg.gh,ai:cfg.ai})));
+  const v={v:1,kdf:'PBKDF2-SHA256',iter:ITER,salt:toB64(salt),iv:toB64(iv),data:toB64(data)};
+  await fetchVault();
+  const r=await gh(`contents/${VAULT}`,{method:'PUT',body:JSON.stringify({message:'Update locked keys',content:b64e(JSON.stringify(v,null,1)),branch:cfg.branch,...(vaultSha?{sha:vaultSha}:{})})});
+  vault=v; vaultSha=r.content.sha;
+}
+$('#vSet').onclick=async()=>{
+  const a=$('#vPass').value,b=$('#vPass2').value,m=$('#vMsg');
+  if(norm(a).split(' ').length<3){m.textContent='Use at least 3–4 words.';return}
+  if(norm(a)!==norm(b)){m.textContent="The two passphrases don't match.";return}
+  // take keys typed in the form right now
+  cfg.gh=$('#sGh').value.trim()||cfg.gh; cfg.ai=$('#sAi').value.trim()||cfg.ai;
+  m.textContent='Locking… (takes a few seconds)';
+  try{await setVault(a);$('#vPass').value=$('#vPass2').value='';m.textContent='Done. Any computer can now unlock with this passphrase.';$('#lockBtn').hidden=false}
+  catch(e){m.textContent=e.message}
+};
+function showLock(){$('#lockTitle').textContent=cfg.title;$('#lockErr').textContent='';$('#lockPass').value='';$('#lock').classList.add('on');setTimeout(()=>$('#lockPass').focus(),50)}
+$('#lockForm').addEventListener('submit',async e=>{
+  e.preventDefault(); const pass=$('#lockPass').value; if(!pass)return;
+  $('#lockGo').disabled=true; $('#lockErr').textContent='Unlocking…';
+  try{const k=await unlock(pass); cfg.gh=k.gh||''; cfg.ai=k.ai||''; cfg.remember=$('#lockKeep').checked; storeCfg();
+    $('#lock').classList.remove('on'); updateSave(); setStatus('Unlocked'); $('#lockBtn').hidden=false; if(saveAfterUnlock){saveAfterUnlock=false;save()} else loadList().catch(()=>{});}
+  catch{$('#lockErr').textContent="That passphrase didn't work."}
+  $('#lockGo').disabled=false;
+});
+$('#lockRead').onclick=()=>$('#lock').classList.remove('on');
+$('#lockBtn').onclick=()=>{if(cur&&cur.dirty&&!confirm('This chapter has edits not saved to GitHub. They stay in this browser. Lock anyway?'))return;
+  cfg.gh='';cfg.ai='';LS.set('cfg',{...cfg});try{sessionStorage.removeItem('nd:keys')}catch{};updateSave();showLock()};
 async function boot(){
   applyCfg();
   if(!cfg.repo){openSettings();return}
+  await fetchVault(); if(vault){$('#lockBtn').hidden=false; if(!cfg.gh) showLock();}
   try{await loadList();const last=LS.get('last',null);if(last&&chapters.some(c=>c.path===last))await openChapter(last);else if(chapters[0])await openChapter(chapters[0].path)}
   catch(e){setStatus(e.message,'err')}
 }
