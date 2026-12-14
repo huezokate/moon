@@ -82,7 +82,7 @@ aside.ai{border-left:1px solid var(--line);background:var(--panel);display:flex;
 .toolbar{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s 0.8s linear infinite;vertical-align:-2px}
 @keyframes s{to{transform:rotate(360deg)}}
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);padding:0;width:min(520px,94vw)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);padding:0;width:min(520px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:rgba(0,0,0,.35)}
 .dlg{padding:20px}
 .dlg h2{font-family:var(--serif);margin:0 0 4px;font-size:20px}
@@ -90,7 +90,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .field label{font-size:12px;font-weight:600}
 .field input,.field textarea,.field select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel)}
 .field small{color:var(--muted);font-size:12px;line-height:1.4}
-.dlg .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.dlg .actions{display:flex;justify-content:flex-end;gap:8px;margin:16px -20px -20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));position:sticky;bottom:-20px;background:var(--paper);border-top:1px solid var(--line)}
+.dlg .actions .btn{padding:12px 18px}
 .scrim{display:none}
 @media (max-width:1000px){
   .app{grid-template-columns:220px 1fr}
@@ -461,13 +462,13 @@ function openSettings(){
   $('#sModel').value=cfg.model;$('#sStyle').value=cfg.style;$('#sAuto').checked=cfg.auto;$('#settings').showModal();
 }
 $('#settingsBtn').onclick=openSettings;
-$('#settings').addEventListener('close',async()=>{
-  if($('#settings').returnValue!=='ok')return;
+$('#sSave').addEventListener('click',e=>{e.preventDefault();applySettings();$('#settings').close()});
+function applySettings(){
   const repoChanged=$('#sRepo').value.trim()!==cfg.repo||$('#sBranch').value.trim()!==cfg.branch||$('#sGh').value.trim()!==cfg.gh;
   cfg={title:$('#sTitle').value.trim()||'Novel',repo:$('#sRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''),branch:$('#sBranch').value.trim()||'main',
     gh:$('#sGh').value.trim(),ai:$('#sAi').value.trim(),model:$('#sModel').value.trim()||'claude-sonnet-5-5',style:$('#sStyle').value,auto:$('#sAuto').checked};
-  LS.set('cfg',cfg); applyCfg(); if(repoChanged) boot();
-});
+  LS.set('cfg',cfg); applyCfg(); setStatus('Settings saved'); if(repoChanged) boot();
+}
 function applyCfg(){$('#bookTitle').textContent=cfg.title;document.title=cfg.title+' · writing desk';updateSave()}
 async function boot(){
   applyCfg();
