@@ -131,6 +131,7 @@ body.ch-open .scrim,body.ai-open .scrim{display:block;position:fixed;inset:0;bac
       <span class="status" id="status"></span>
       <button class="btn small primary" id="saveBtn" disabled>Save</button>
       <button class="btn small ai-toggle mobile-only" id="aiBtn">✦ Editor</button>
+      <button class="iconbtn mobile-only" id="gearTop" title="Settings">⚙︎</button>
     </div>
     <div class="editorwrap"><textarea id="editor" spellcheck="true" placeholder="Choose a chapter, or start a new one." disabled></textarea></div>
     <div class="wc"><span id="wc">0 words</span><span id="wcBook"></span></div>
@@ -461,7 +462,7 @@ function openSettings(){
   $('#sTitle').value=cfg.title;$('#sRepo').value=cfg.repo;$('#sBranch').value=cfg.branch;$('#sGh').value=cfg.gh;$('#sAi').value=cfg.ai;
   $('#sModel').value=cfg.model;$('#sStyle').value=cfg.style;$('#sAuto').checked=cfg.auto;$('#settings').showModal();
 }
-$('#settingsBtn').onclick=openSettings;
+$('#settingsBtn').onclick=openSettings;$('#gearTop').onclick=openSettings;
 $('#sSave').addEventListener('click',e=>{e.preventDefault();applySettings();$('#settings').close()});
 function applySettings(){
   const repoChanged=$('#sRepo').value.trim()!==cfg.repo||$('#sBranch').value.trim()!==cfg.branch||$('#sGh').value.trim()!==cfg.gh;
