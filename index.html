@@ -182,8 +182,17 @@ body.ch-open .scrim,body.ai-open .scrim{display:block;position:fixed;inset:0;bac
   <div class="field"><label>Anthropic API key</label><input id="sAi" type="password" placeholder="sk-ant-…" autocomplete="off"><small>Turns on the AI editor. Get one at console.anthropic.com.</small></div>
   <div class="field"><label>Model</label><input id="sModel" placeholder="claude-sonnet-5-5"></div>
   <div class="field"><label>Style notes for the editor</label><textarea id="sStyle" rows="5"></textarea><small>The AI follows these rules every time it reads your work.</small></div>
+  <div class="field"><label><input type="checkbox" id="sRemember"> Remember my keys on this device</label><small>Turn this off on a shared or public computer. Your keys are then forgotten when you close the browser.</small></div>
   <div class="field"><label><input type="checkbox" id="sAuto"> Save to GitHub automatically after 2 minutes without typing</label></div>
   <div class="actions"><button class="btn" value="cancel">Cancel</button><button class="btn primary" id="sSave" value="ok">Save settings</button></div>
+</form></dialog>
+
+<dialog id="connectDlg"><form method="dialog" class="dlg">
+  <h2>Connect GitHub to save</h2>
+  <p class="hint">This browser doesn't have your GitHub token yet, so it can't save to the repo. Your edits are safe in this browser until you connect.</p>
+  <div class="field"><label>GitHub token</label><input id="cGh" type="password" placeholder="github_pat_…" autocomplete="off"><small>Fine-grained token: repository <b>moon</b> only, <b>Contents: Read and write</b>.</small></div>
+  <div class="field"><label><input type="checkbox" id="cRemember"> Remember on this device</label><small>Leave this off on a shared or public computer. The token is then forgotten when you close the browser.</small></div>
+  <div class="actions"><button class="btn" value="cancel">Cancel</button><button class="btn primary" id="cSave">Connect &amp; save</button></div>
 </form></dialog>
 
 <dialog id="newDlg"><form method="dialog" class="dlg">
@@ -209,7 +218,12 @@ function guessRepo(){
   const owner=h.split('.')[0]; const repo=location.pathname.split('/').filter(Boolean)[0]||h;
   return owner+'/'+repo;
 }
-let cfg = Object.assign({title:'Moon',repo:guessRepo(),branch:'main',gh:'',ai:'',model:'claude-sonnet-5-5',style:DEFAULT_STYLE,auto:true}, LS.get('cfg',{}));
+let cfg = Object.assign({title:'Moon',repo:guessRepo(),branch:'main',gh:'',ai:'',model:'claude-sonnet-5-5',style:DEFAULT_STYLE,auto:true,remember:true}, LS.get('cfg',{}));
+try{const k=JSON.parse(sessionStorage.getItem('nd:keys')||'null');if(k){cfg.gh=cfg.gh||k.gh||'';cfg.ai=cfg.ai||k.ai||''}}catch{}
+function storeCfg(){
+  if(cfg.remember){LS.set('cfg',cfg);try{sessionStorage.removeItem('nd:keys')}catch{}}
+  else{LS.set('cfg',{...cfg,gh:'',ai:''});try{sessionStorage.setItem('nd:keys',JSON.stringify({gh:cfg.gh,ai:cfg.ai}))}catch{}}
+}
 let chapters=[]; // {path,name,title,sha}
 let cur=null;    // {path,title,sha,text,dirty}
 let sel={start:0,end:0,text:''};
@@ -280,7 +294,7 @@ async function openChapter(path){
 }
 function stashDraft(){ if(cur) LS.set('draft:'+cur.path,{text:$('#editor').value,baseSha:cur.sha}) }
 async function save(){
-  if(!cur||!cur.dirty)return; if(!cfg.gh){openSettings();return}
+  if(!cur||!cur.dirty)return; if(!cfg.gh){openConnect(true);return}
   const text=$('#editor').value; setStatus('Saving…');
   try{
     const r=await gh(`contents/${cur.path}`,{method:'PUT',body:JSON.stringify({message:`Update ${cur.title}`,content:b64e(text),sha:cur.sha,branch:cfg.branch})});
@@ -298,14 +312,14 @@ async function save(){
   }
 }
 async function createChapter(title,text){
-  if(!cfg.gh){openSettings();return}
+  if(!cfg.gh){openConnect(false);return}
   const n=String(chapters.length+1).padStart(2,'0'); const path=`chapters/${n}-${slug(title)}.md`;
   const body=`# ${title}\n\n${text||''}`;
   setStatus('Creating…');
   try{await gh(`contents/${path}`,{method:'PUT',body:JSON.stringify({message:`Add ${title}`,content:b64e(body),branch:cfg.branch})});
     LS.set('title:'+path,title); await loadList(); await openChapter(path)}catch(e){setStatus(e.message,'err')}
 }
-function updateSave(){const b=$('#saveBtn');b.disabled=!(cur&&cur.dirty);b.textContent=cfg.gh?'Save':'Save…'}
+function updateSave(){const b=$('#saveBtn');b.disabled=!(cur&&cur.dirty);b.textContent=cfg.gh?'Save':'Connect GitHub to save';b.title=cfg.gh?'Save this chapter to GitHub (Ctrl/Cmd+S)':'This browser does not have your GitHub token yet'}
 function updateCounts(){const t=$('#editor').value;$('#wc').textContent=words(t).toLocaleString()+' words'}
 
 /* ---------- editor events ---------- */
@@ -464,15 +478,19 @@ $('#newCh').onclick=()=>{$('#nTitle').value='';$('#nText').value='';$('#newDlg')
 $('#newDlg').addEventListener('close',()=>{if($('#newDlg').returnValue==='ok'&&$('#nTitle').value.trim())createChapter($('#nTitle').value.trim(),$('#nText').value)});
 function openSettings(){
   $('#sTitle').value=cfg.title;$('#sRepo').value=cfg.repo;$('#sBranch').value=cfg.branch;$('#sGh').value=cfg.gh;$('#sAi').value=cfg.ai;
-  $('#sModel').value=cfg.model;$('#sStyle').value=cfg.style;$('#sAuto').checked=cfg.auto;$('#settings').showModal();
+  $('#sModel').value=cfg.model;$('#sStyle').value=cfg.style;$('#sAuto').checked=cfg.auto;$('#sRemember').checked=cfg.remember;$('#settings').showModal();
 }
+let connectThenSave=false;
+function openConnect(thenSave){connectThenSave=thenSave;$('#cGh').value='';$('#cRemember').checked=false;$('#connectDlg').showModal();setTimeout(()=>$('#cGh').focus(),50)}
+$('#cSave').addEventListener('click',e=>{e.preventDefault();const t=$('#cGh').value.trim();if(!t){$('#cGh').focus();return}
+  cfg.gh=t;cfg.remember=$('#cRemember').checked;storeCfg();$('#connectDlg').close();updateSave();if(connectThenSave)save();else setStatus('Connected')});
 $('#settingsBtn').onclick=openSettings;$('#gearTop').onclick=openSettings;
 $('#sSave').addEventListener('click',e=>{e.preventDefault();applySettings();$('#settings').close()});
 function applySettings(){
   const repoChanged=$('#sRepo').value.trim()!==cfg.repo||$('#sBranch').value.trim()!==cfg.branch||$('#sGh').value.trim()!==cfg.gh;
   cfg={title:$('#sTitle').value.trim()||'Novel',repo:$('#sRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''),branch:$('#sBranch').value.trim()||'main',
-    gh:$('#sGh').value.trim(),ai:$('#sAi').value.trim(),model:$('#sModel').value.trim()||'claude-sonnet-5-5',style:$('#sStyle').value,auto:$('#sAuto').checked};
-  LS.set('cfg',cfg); applyCfg(); setStatus('Settings saved'); if(repoChanged) boot();
+    gh:$('#sGh').value.trim(),ai:$('#sAi').value.trim(),model:$('#sModel').value.trim()||'claude-sonnet-5-5',style:$('#sStyle').value,auto:$('#sAuto').checked,remember:$('#sRemember').checked};
+  storeCfg(); applyCfg(); setStatus('Settings saved'); if(repoChanged) boot();
 }
 function applyCfg(){$('#bookTitle').textContent=cfg.title;document.title=cfg.title+' · writing desk';updateSave()}
 async function boot(){
