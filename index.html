@@ -289,8 +289,12 @@ async function save(){
     cur.title=titleOf(text,cur.path.split('/').pop()); $('#chTitle').textContent=cur.title;
     setStatus('Saved to GitHub'); renderList(); updateSave();
   }catch(e){
-    if(/409|does not match/.test(e.message)) setStatus('GitHub has a newer version. Reload it, or copy your text first.','err');
-    else setStatus(e.message,'err');
+    let msg=e.message;
+    if(/409|does not match/.test(msg)) msg='GitHub has a newer version of this chapter. Copy your text somewhere safe, then use "Reload from GitHub".';
+    else if(/40[13]/.test(msg)) msg='GitHub refused the save, so your edits are NOT on GitHub yet. They are kept in this browser.\n\nYour token probably can\'t write to the repo. Make a fine-grained token with Repository access: Only select repositories → moon, and Permissions → Contents: Read and write. Paste it in Settings, then tap Save again.\n\n('+e.message+')';
+    else if(/404/.test(msg)) msg='GitHub could not find the repo. Check the repo name in Settings. Your edits are kept in this browser.\n\n('+e.message+')';
+    else msg='Save failed, so your edits are NOT on GitHub yet. They are kept in this browser.\n\n('+e.message+')';
+    setStatus('Not saved','err'); alert(msg);
   }
 }
 async function createChapter(title,text){
@@ -330,7 +334,7 @@ function replaceRange(start,end,text){
   ed.dispatchEvent(new Event('input'));
 }
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='s'){e.preventDefault();save()}});
-window.addEventListener('beforeunload',e=>{if(cur&&cur.dirty){stashDraft()}});
+window.addEventListener('beforeunload',e=>{if(cur&&cur.dirty){stashDraft();e.preventDefault();e.returnValue='You have edits that are not saved to GitHub yet.'}});
 
 /* ---------- AI ---------- */
 function system(task){
