@@ -333,6 +333,9 @@ async function save(){
     else if(/40[13]/.test(msg)) msg='GitHub refused the save, so your edits are NOT on GitHub yet. They are kept in this browser.\n\nYour token probably can\'t write to the repo. Make a fine-grained token with Repository access: Only select repositories → moon, and Permissions → Contents: Read and write. Paste it in Settings, then tap Save again.\n\n('+e.message+')';
     else if(/404/.test(msg)) msg='GitHub could not find the repo. Check the repo name in Settings. Your edits are kept in this browser.\n\n('+e.message+')';
     else msg='Save failed, so your edits are NOT on GitHub yet. They are kept in this browser.\n\n('+e.message+')';
+    if(/401/.test(e.message)){setStatus('Not saved: token rejected','err');
+      if(confirm('GitHub says the token saved in this browser is invalid or expired, so your edits are NOT on GitHub yet. They are safe in this browser.\n\nPaste a new token now?')){cfg.gh='';storeCfg();updateSave();vault?openConnect(true):openConnect(true)}
+      return}
     setStatus('Not saved','err'); alert(msg);
   }
 }
